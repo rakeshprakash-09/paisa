@@ -1,0 +1,21 @@
+#!/bin/bash
+# 1. Refresh the AUTO facts in paisa.md and stage the file if it changed.
+# 2. Block a commit that changes the app but leaves the prose of paisa.md unchanged.
+#    Bypass for one commit when no doc change is needed: PAISA_DOC_OK=1 git commit ...
+root=$(git rev-parse --show-toplevel)
+command -v python3 >/dev/null || exit 0
+python3 "$root/hooks/gen_paisa_facts.py" && git add "$root/paisa.md"
+[ -n "$PAISA_DOC_OK" ] && exit 0
+git rev-parse -q --verify HEAD >/dev/null || exit 0
+git diff --cached --name-only | grep -qE '^(app/|test/|build\.sh$)' || exit 0
+python3 - "$root" <<'P' && exit 0
+import re, subprocess, sys
+def prose(rev):
+    t = subprocess.run(["git", "show", rev], capture_output=True, text=True).stdout
+    return re.sub(r"<!-- AUTO:BEGIN.*?<!-- AUTO:END -->", "", t, flags=re.S)
+sys.exit(0 if prose(":paisa.md") != prose("HEAD:paisa.md") else 1)
+P
+echo "paisa.md: the app changed but the text of paisa.md did not." >&2
+echo "Update paisa.md (modules, data flow, status, open problems, next steps), then run: git add paisa.md" >&2
+echo "If no doc change is needed, run: PAISA_DOC_OK=1 git commit ..." >&2
+exit 1

@@ -1,0 +1,9 @@
+build/
+build-*/
+*.apk
+*.idsig
+*.keystore
+__pycache__/
+*.png
+ui*.xml
+!docs/screenshots/*.png

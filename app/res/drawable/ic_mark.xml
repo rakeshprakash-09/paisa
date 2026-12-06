@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Receipt slip mark: a torn slip, three printed lines, a yellow dot for the newest entry. No script, no coin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:fillColor="#FBFBF8" android:strokeColor="#1C1C1A" android:strokeWidth="1.2" android:strokeLineJoin="round" android:pathData="M6,5 A2,2 0 0 1 8,3 H24 A2,2 0 0 1 26,5 V28 L23.5,26 L21,28 L18.5,26 L16,28 L13.5,26 L11,28 L8.5,26 L6,28 Z" />
+    <path android:strokeColor="#26282C" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M10.5,9.5 H21.5 M10.5,14 H21.5 M10.5,18.5 H16.5" />
+    <path android:fillColor="#E8A400" android:pathData="M21,16.6 A1.9,1.9 0 1 0 21,20.4 A1.9,1.9 0 1 0 21,16.6 Z" />
+</vector>
