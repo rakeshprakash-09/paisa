@@ -126,7 +126,7 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    override fun onBackPressed() { if (review) { review = false; render() } else super.onBackPressed() }
+    override fun onBackPressed() { if (searching) { endSearch(); render() } else if (review) { review = false; render() } else super.onBackPressed() }
 
     private val monthLabel by lazy { tv("", 14f, T.ink(), true).apply { letterSpacing = 0.16f; setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END; gravity = Gravity.CENTER } }
     private val monthSub by lazy { tv("", 11f, T.sub()).apply { letterSpacing = 0.06f; setSingleLine(); gravity = Gravity.CENTER; setPadding(0, dp(2), 0, 0) } }
@@ -155,12 +155,12 @@ class MainActivity : Activity() {
         col.addView(View(this).apply { background = rrect(T.slot(), 7); elevation = dp(2).toFloat() }, LinearLayout.LayoutParams(-1, dp(14)).apply { setMargins(dp(12), 0, dp(12), 0) })
         val paper = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val months = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(T.surface()); setPadding(dp(4), dp(10), dp(4), 0) }
-        months.addView(iconButton(R.drawable.ic_prev, "Previous month", T.ink()) { ym = ym.minusMonths(1); render() })
+        months.addView(iconButton(R.drawable.ic_prev, "Previous month", T.ink()) { endSearch(); ym = ym.minusMonths(1); render() })
         months.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             addView(monthLabel); addView(monthSub)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        months.addView(iconButton(R.drawable.ic_next, "Next month", T.ink()) { ym = ym.plusMonths(1); render() })
+        months.addView(iconButton(R.drawable.ic_next, "Next month", T.ink()) { endSearch(); ym = ym.plusMonths(1); render() })
         paper.addView(months); this.months = months
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(T.surface()); setPadding(dp(18), dp(4), dp(18), dp(16)) }
         roll = LinearLayout(this).apply {
@@ -213,7 +213,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(12), 0, dp(14)); isClickable = true
                 contentDescription = label + if (on) ", selected" else ""
-                setOnClickListener { if (tab != i) { tab = i; render() } }
+                setOnClickListener { if (tab != i || searching) { endSearch(); tab = i; render() } }
             }
             val pill = FrameLayout(this).apply {
                 background = rrect(if (on) T.primary() else android.graphics.Color.TRANSPARENT, 16)
@@ -227,11 +227,22 @@ class MainActivity : Activity() {
 
     /** [anim] false on a plain refresh (resume, scan done) so data does not replay its entrance. */
     private fun toggleSearch() {
-        searching = !searching
-        searchBar.visibility = if (searching) View.VISIBLE else View.GONE
-        if (searching) { searchBar.requestFocus(); getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(searchBar, 0) }
-        else searchBar.setText("")  // watcher clears q and re-renders
+        if (searching) { endSearch(); render(); return }
+        searching = true
+        searchBar.visibility = View.VISIBLE
+        searchBar.requestFocus(); getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(searchBar, 0)
         render()
+    }
+
+    /** Leave search mode. While it is on, render() shows only search results, so every other control must call this first. */
+    private fun endSearch() {
+        if (!searching) return
+        searching = false
+        searchBar.visibility = View.GONE
+        searchBar.setText("")  // watcher clears q
+        q = ""
+        searchBar.clearFocus()
+        getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(searchBar.windowToken, 0)
     }
 
     private fun render(anim: Boolean = true) {
